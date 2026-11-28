@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ProductPhoto } from "@/components/product-photo";
 import { getDb } from "@/db/client";
 import { bi, formatTry } from "@/domain/money";
+import { productVisual } from "@/domain/product-image";
 
 type Search = { line?: string; amac?: string; cicek?: string; min?: string; max?: string; sira?: string };
 
@@ -36,7 +38,8 @@ export default async function ShowcasePage({ searchParams }: { searchParams: Pro
   const order = query.sira === "artan" ? "v.price_kurus ASC" : query.sira === "azalan" ? "v.price_kurus DESC" : "p.sort, p.name";
   const products = await db.query(`
     SELECT p.slug, p.name, p.line, v.price_kurus,
-      COALESCE(NULLIF(v.image_path,''), (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1), '/art/live.svg') AS image
+      NULLIF(v.image_path, '') AS variant_image,
+      (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS product_image
     FROM products p
     JOIN LATERAL (SELECT * FROM product_variants WHERE product_id = p.id AND active = true ORDER BY price_kurus LIMIT 1) v ON true
     WHERE ${where.join(" AND ")}
@@ -80,7 +83,7 @@ export default async function ShowcasePage({ searchParams }: { searchParams: Pro
       <div className="grid-cards mt-6">
         {products.map((product) => (
           <Link key={String(product.slug)} href={`/urun/${product.slug}`} className="card overflow-hidden">
-            <img src={String(product.image)} alt="" className="h-48 w-full object-cover" />
+            <ProductPhoto visual={productVisual({ slug: String(product.slug), variantImage: product.variant_image, productImage: product.product_image })} className="h-48 w-full" />
             <div className="p-4">
               <div className="text-xs text-[var(--color-muted)]">{product.line === "live" ? "Canlı" : "Yapay"}</div>
               <div className="text-lg">{String(product.name)}</div>

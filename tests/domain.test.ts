@@ -8,6 +8,7 @@ import { can } from "@/domain/permissions";
 import { closePeriod } from "@/domain/closing";
 import { commissionAmount, commissionBase } from "@/domain/commission";
 import { callbackToken, safeEqual } from "@/domain/paytr";
+import { productVisual } from "@/domain/product-image";
 
 describe("para, stok, teslimat ve kapanış", () => {
   it("kuruşu tek yerde yuvarlar ve kârı kuruşu kuruşuna böler", () => {
@@ -90,6 +91,15 @@ describe("para, stok, teslimat ve kapanış", () => {
     );
     expect(closed.distributableKurus).toBe(3_000_000n);
     expect(closed.shares.p1).toBe(900_000n);
+  });
+
+  it("kayıtlı ürün fotoğrafı çizimin ve demo görselin önüne geçer", () => {
+    expect(productVisual({ slug: "kirmizi-gul-buketi", variantImage: "/art/live.svg", productImage: "/art/live.svg" }).src).toBe("/photos/hero-warm.jpg");
+    expect(productVisual({ slug: "beyaz-zambak", variantImage: "/art/live.svg" }).src).toBe("/photos/card-live.jpg");
+    expect(productVisual({ slug: "yapay-orkide", variantImage: "/art/live.svg", productImage: "/art/artificial.svg" }).src).toBe("/photos/card-artificial.jpg");
+    expect(productVisual({ slug: "toren-celengi", variantImage: "/art/live.svg", productImage: "/art/live.svg" }).src).toBeNull();
+    expect(productVisual({ slug: "toren-celengi", variantImage: "/panel/celenk.jpg", productImage: "/art/live.svg" })).toEqual({ src: "/panel/celenk.jpg", position: "center" });
+    expect(productVisual({ slug: "kirmizi-gul-buketi", variantImage: "", productImage: "/panel/gul.jpg" }).src).toBe("/panel/gul.jpg");
   });
 
   it("hash karşılaştırması sabit süreli ve tekrar üretilebilir", () => {

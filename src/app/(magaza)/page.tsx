@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ProductPhoto } from "@/components/product-photo";
 import { getDb } from "@/db/client";
 import { bi, formatTry } from "@/domain/money";
+import { productVisual } from "@/domain/product-image";
 import { HomeSlider, type HomeSlide } from "@/components/home-slider";
 import { NeighborhoodBar } from "@/components/neighborhood";
 
@@ -22,7 +24,8 @@ export default async function HomePage() {
   const slides = await db.query("SELECT * FROM slides WHERE published = true ORDER BY sort, title");
   const products = await db.query(`
     SELECT p.slug, p.name, p.line, v.price_kurus,
-      COALESCE(NULLIF(v.image_path,''), (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1), '') AS image
+      NULLIF(v.image_path, '') AS variant_image,
+      (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS product_image
     FROM products p
     JOIN LATERAL (SELECT * FROM product_variants WHERE product_id = p.id AND active = true ORDER BY price_kurus LIMIT 1) v ON true
     WHERE p.active = true ORDER BY p.sort, p.name LIMIT 8`);
@@ -51,7 +54,7 @@ export default async function HomePage() {
         <div className="grid-cards">
           {products.map((product) => (
             <Link key={String(product.slug)} href={`/urun/${product.slug}`} className="card overflow-hidden">
-              <img src={storedPhoto(product.image, product.line === "artificial" ? "/photos/card-artificial.jpg" : "/photos/card-live.jpg")} alt="" className={`h-48 w-full object-cover ${product.line === "artificial" ? "object-[72%_center]" : ""}`} />
+              <ProductPhoto visual={productVisual({ slug: String(product.slug), variantImage: product.variant_image, productImage: product.product_image })} className="h-48 w-full" />
               <div className="p-4">
                 <div className="text-xs uppercase tracking-wide text-[var(--color-muted)]">{product.line === "live" ? "Canlı" : "Yapay"}</div>
                 <div className="mt-1 text-lg">{String(product.name)}</div>

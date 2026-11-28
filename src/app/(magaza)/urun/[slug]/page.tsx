@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
+import { ProductPhoto } from "@/components/product-photo";
 import { getDb } from "@/db/client";
 import { bi, formatTry } from "@/domain/money";
+import { productVisual } from "@/domain/product-image";
 import { addToCart } from "@/app/magaza/actions";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -11,10 +13,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
   const images = await db.query("SELECT path FROM product_images WHERE product_id = $1 ORDER BY sort", [product.id]);
   const variants = await db.query("SELECT * FROM product_variants WHERE product_id = $1 AND active = true ORDER BY sort, price_kurus", [product.id]);
-  const image = String(variants[0]?.image_path || images[0]?.path || "/art/live.svg");
+  const image = productVisual({ slug: String(product.slug), variantImage: variants[0]?.image_path, productImage: images[0]?.path });
   return (
     <div className="shell grid gap-8 py-8 md:grid-cols-2">
-      <img src={image} alt="" className="card h-[460px] w-full object-cover" />
+      <ProductPhoto visual={image} className="card h-[460px] w-full" />
       <div>
         <div className="text-sm text-[var(--color-muted)]">{product.line === "live" ? "Canlı çiçek" : "Yapay çiçek"}{product.cargo_eligible ? " · kargoya uygun" : ""}</div>
         <h1 className="mt-2 text-5xl">{String(product.name)}</h1>
