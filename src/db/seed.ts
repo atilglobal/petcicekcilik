@@ -76,7 +76,7 @@ export async function seedIfEmpty(db: Db) {
   await variant(db, artOrchid, "Tek dal", "ORK1", 240000, "", orchid, "1", green, "0");
   const artPeony = await product(db, "yapay-sakayik", "Yapay Şakayık Buketi", "Dayanıklı yapay şakayık.", "artificial", true, "gul", "kendime");
   await variant(db, artPeony, "Orta", "SAK1", 118000, "", peony, "7", green, "0");
-  await db.query("INSERT INTO slides (id, image_path, title, button_text, href, sort, published) VALUES ($1,'/art/slide.svg','Buketler, çelenkler ve mekân çiçekleri','Çiçekleri gör','/kategori/canli',1,true)", [id()]);
+  await db.query("INSERT INTO slides (id, image_path, title, description, button_text, href, button2_text, button2_href, sort, published) VALUES ($1,'/photos/hero-shop.jpg','Buketler, çelenkler ve mekân çiçekleri','Canlı ve yapay çiçek, tek vitrinde','Çiçekleri gör','/vitrin','Dekorasyon','/dekorasyon',1,true)", [id()]);
   await db.query("INSERT INTO slides (id, image_path, title, button_text, href, sort, published) VALUES ($1,'/art/artificial.svg','Canlı ve yapay çiçek, tek vitrinde','Yapay çiçek','/kategori/yapay',2,true)", [id()]);
   await db.query("INSERT INTO gallery_items (id, category, image_path, caption, sort, published) VALUES ($1,'İç mekân','/art/decor.svg','Örnek yerleşim. Gerçek proje fotoğrafı panelden yüklenir.',1,true), ($2,'Dış mekân','/art/live.svg','Başlangıç galerisi, işletme arşivi değildir.',2,true)", [id(), id()]);
   const photo = id();

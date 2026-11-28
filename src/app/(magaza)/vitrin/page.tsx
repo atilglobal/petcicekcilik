@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProductPhoto } from "@/components/product-photo";
+import { ProductCard } from "@/components/product-card";
 import { getDb } from "@/db/client";
 import { bi, formatTry } from "@/domain/money";
 import { productVisual } from "@/domain/product-image";
@@ -37,7 +37,7 @@ export default async function ShowcasePage({ searchParams }: { searchParams: Pro
   }
   const order = query.sira === "artan" ? "v.price_kurus ASC" : query.sira === "azalan" ? "v.price_kurus DESC" : "p.sort, p.name";
   const products = await db.query(`
-    SELECT p.slug, p.name, p.line, v.price_kurus,
+    SELECT p.slug, p.name, p.line, v.id AS variant_id, v.price_kurus,
       NULLIF(v.image_path, '') AS variant_image,
       (SELECT path FROM product_images i WHERE i.product_id = p.id ORDER BY sort LIMIT 1) AS product_image
     FROM products p
@@ -51,8 +51,8 @@ export default async function ShowcasePage({ searchParams }: { searchParams: Pro
     return `/vitrin?${next.toString()}`;
   };
   return (
-    <div className="shell py-8">
-      <h1 className="text-5xl">Vitrin</h1>
+    <div className="shell page">
+      <h1 className="text-5xl">{query.line === "artificial" ? "Yapay Çiçek" : query.line === "live" ? "Canlı Çiçek" : "Vitrin"}</h1>
       <form className="card mt-4 grid gap-3 p-4 md:grid-cols-6" action="/vitrin">
         <select className="field" name="line" defaultValue={query.line || ""} aria-label="Ürün türü">
           <option value="">Tüm türler</option>
@@ -82,14 +82,15 @@ export default async function ShowcasePage({ searchParams }: { searchParams: Pro
       </div>
       <div className="grid-cards mt-6">
         {products.map((product) => (
-          <Link key={String(product.slug)} href={`/urun/${product.slug}`} className="card overflow-hidden">
-            <ProductPhoto visual={productVisual({ slug: String(product.slug), variantImage: product.variant_image, productImage: product.product_image })} className="h-48 w-full" />
-            <div className="p-4">
-              <div className="text-xs text-[var(--color-muted)]">{product.line === "live" ? "Canlı" : "Yapay"}</div>
-              <div className="text-lg">{String(product.name)}</div>
-              <div className="price">{formatTry(bi(product.price_kurus))}</div>
-            </div>
-          </Link>
+          <ProductCard
+            key={String(product.slug)}
+            slug={String(product.slug)}
+            name={String(product.name)}
+            line={String(product.line)}
+            price={formatTry(bi(product.price_kurus))}
+            variantId={String(product.variant_id)}
+            visual={productVisual({ slug: String(product.slug), variantImage: product.variant_image, productImage: product.product_image })}
+          />
         ))}
       </div>
       {products.length === 0 ? <p className="mt-6">Bu süzgeçte ürün yok.</p> : null}

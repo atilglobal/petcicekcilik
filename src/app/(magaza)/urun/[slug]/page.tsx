@@ -15,8 +15,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const variants = await db.query("SELECT * FROM product_variants WHERE product_id = $1 AND active = true ORDER BY sort, price_kurus", [product.id]);
   const image = productVisual({ slug: String(product.slug), variantImage: variants[0]?.image_path, productImage: images[0]?.path });
   return (
-    <div className="shell grid gap-8 py-8 md:grid-cols-2">
-      <ProductPhoto visual={image} className="card h-[460px] w-full" />
+    <div className="shell product-detail">
+      <ProductPhoto visual={image} className="card product-detail-photo" />
       <div>
         <div className="text-sm text-[var(--color-muted)]">{product.line === "live" ? "Canlı çiçek" : "Yapay çiçek"}{product.cargo_eligible ? " · kargoya uygun" : ""}</div>
         <h1 className="mt-2 text-5xl">{String(product.name)}</h1>

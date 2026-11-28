@@ -4,7 +4,7 @@ export default async function TrackLookup({ searchParams }: { searchParams: Prom
   const { t } = await searchParams;
   if (t) redirect(`/takip/${t}`);
   return (
-    <div className="shell py-10">
+    <div className="shell page">
       <h1 className="text-5xl">Sipariş takibi</h1>
       <p className="mt-2">Bağlantı siparişe özeldir ve tahmin edilemez. Üyelik gerekmez.</p>
       <form className="mt-6 flex gap-3" action="/takip">

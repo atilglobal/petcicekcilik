@@ -19,7 +19,7 @@ export default async function CartPage() {
     : [];
   const total = rows.reduce((sum, row) => sum + bi(row.price_kurus) * bi(row.qty), 0n);
   return (
-    <div className="shell py-8">
+    <div className="shell page">
       <h1 className="text-5xl">Sepet</h1>
       <div className="mt-6 grid gap-3">
         {rows.map((row, index) => (

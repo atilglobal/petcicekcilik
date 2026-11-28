@@ -201,8 +201,8 @@ export async function slideAction(formData: FormData) {
   const user = await requireUser();
   requireCan(user, "catalog.manage");
   const db = await getDb();
-  await db.query("INSERT INTO slides (id, image_path, title, button_text, href, sort, published) VALUES ($1,$2,$3,$4,$5,$6,$7)", [
-    id(), String(formData.get("image")), String(formData.get("title")), String(formData.get("button")), String(formData.get("href")), Number(formData.get("sort") || 0), formData.get("published") === "on",
+  await db.query("INSERT INTO slides (id, image_path, title, description, button_text, href, button2_text, button2_href, sort, published) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [
+    id(), String(formData.get("image") || ""), String(formData.get("title")), String(formData.get("description") || ""), String(formData.get("button")), String(formData.get("href")), String(formData.get("button2") || ""), String(formData.get("href2") || ""), Number(formData.get("sort") || 0), formData.get("published") === "on",
   ]);
   redirect("/panel/vitrin");
 }

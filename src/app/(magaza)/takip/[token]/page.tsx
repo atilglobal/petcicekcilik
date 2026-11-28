@@ -17,7 +17,7 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
   const review = await db.query("SELECT id FROM reviews WHERE order_id = $1", [order.id]);
   const phone = settings.phone.replace(/\D/g, "");
   return (
-    <div className="shell py-8">
+    <div className="shell page">
       <h1 className="text-5xl">Sipariş {String(order.public_no)}</h1>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <div className="card p-4"><div className="text-sm text-[var(--color-muted)]">Ödeme</div><div className="text-2xl">{String(order.payment_status)}</div></div>
@@ -31,7 +31,7 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
         {files.filter((file) => file.purpose === "invoice").map((file) => <a key={String(file.id)} className="btn light" href={`/api/dosya/${file.id}?t=${token}`}>Fatura PDF</a>)}
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        {phone ? <a className="btn" href={`tel:${phone}`}>Adres veya iptal için dükkânı ara</a> : <p>Dükkân telefonu panelden girilir.</p>}
+        {phone ? <a className="btn" href={`tel:${phone}`}>Adres veya iptal için dükkânı ara</a> : null}
         {settings.whatsapp ? <a className="btn light" href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Sipariş ${order.public_no} için saat değişikliği sormak istiyorum.`)}`}>Saat değişikliği</a> : null}
       </div>
       {order.status === "delivered" && !review.length ? (

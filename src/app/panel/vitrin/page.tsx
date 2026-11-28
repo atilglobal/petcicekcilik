@@ -18,10 +18,13 @@ export default async function ShowcaseAdmin() {
       {slides.map((slide) => <p key={String(slide.id)}>{slide.published ? "Yayında" : "Taslak"} · {String(slide.title)}</p>)}
       <form className="card grid gap-2 p-4" action={slideAction}>
         <h2 className="text-2xl">Slider</h2>
-        <input className="field" name="image" placeholder="Görsel yolu" defaultValue="/art/slide.svg" />
+        <input className="field" name="image" placeholder="Görsel yolu" defaultValue="/photos/hero-shop.jpg" />
         <input className="field" name="title" placeholder="Başlık" required />
-        <input className="field" name="button" placeholder="Buton" required />
-        <input className="field" name="href" placeholder="Bağlantı" defaultValue="/vitrin" />
+        <input className="field" name="description" placeholder="Kısa açıklama" />
+        <input className="field" name="button" placeholder="Birinci buton" required />
+        <input className="field" name="href" placeholder="Birinci bağlantı" defaultValue="/vitrin" />
+        <input className="field" name="button2" placeholder="İkinci buton" />
+        <input className="field" name="href2" placeholder="İkinci bağlantı" defaultValue="/dekorasyon" />
         <input className="field" name="sort" type="number" defaultValue="10" />
         <label><input type="checkbox" name="published" /> Yayında</label>
         <button className="btn" type="submit">Ekle</button>
